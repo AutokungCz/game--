@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมตอบชื่อธาตุ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(45deg, #007BFF, #0056b3);
+      color: white;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+
+    .content {
+      padding: 2rem;
+    }
+
+    /* Menu Styles */
+    .menu-section {
+      text-align: center;
+    }
+
+    .game-title {
+      font-size: 1.5rem;
+      color: #007BFF;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .menu-button, .level-button, .btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+    }
+
+    .menu-button {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+    }
+
+    .menu-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    }
+
+    /* Level Selection */
+    .level-button {
+      background: white;
+      color: #495057;
+      border: 2px solid #e9ecef;
+      text-align: left;
+      position: relative;
+      padding-left: 4rem;
+    }
+
+    .level-button:hover {
+      border-color: #007BFF;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .level-button .level-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+    }
+
+    .level-easy { border-left: 4px solid #28a745; }
+    .level-medium { border-left: 4px solid #ffc107; }
+    .level-hard { border-left: 4px solid #dc3545; }
+
+    .level-button h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .level-button p {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .back-button {
+      background: #6c757d;
+      color: white;
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .back-button:hover {
+      background: #545b62;
+      transform: translateY(-1px);
+    }
+
+    /* Game Styles */
+    .question-card, .result-card, .summary-card {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #007BFF;
+    }
+
+    .progress-bar {
+      background: #e9ecef;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #28a745, #20c997);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .element-display {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: bold;
+      color: #007BFF;
+      margin: 1rem 0;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 2px dashed #007BFF;
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #007BFF;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-restart, .btn-menu {
+      background: linear-gradient(45deg, #007BFF, #0056b3);
+      color: white;
+      margin-top: 1rem;
+    }
+
+    .btn-restart:hover, .btn-menu:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .correct {
+      background: rgba(40, 167, 69, 0.1);
+      color: #28a745;
+      border-left: 4px solid #28a745;
+    }
+
+    .wrong {
+      background: rgba(220, 53, 69, 0.1);
+      color: #dc3545;
+      border-left: 4px solid #dc3545;
+    }
+
+    .answer-reveal {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      border-left: 4px solid #6c757d;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #007BFF;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-top: 0.5rem;
+    }
+
+    .difficulty-indicator {
+      display: inline-block;
+      padding: 0.2rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .diff-easy { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+    .diff-medium { background: rgba(255, 193, 7, 0.1); color: #856404; }
+    .diff-hard { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+
+    .hint-text {
+      background: #fff3cd;
+      color: #856404;
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      border-left: 3px solid #ffc107;
+      margin-bottom: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 0.5rem;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .element-display {
+        font-size: 2rem;
+      }
+
+      .content {
+        padding: 1rem;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🧪 เกมตอบชื่อธาตุ</h1>
+      <p>ทดสอบความรู้เคมีของคุณ!</p>
+    </div>
+
+    <div class="content">
+      <!-- Main Menu -->
+      <div class="menu-section" id="mainMenu">
+        <div class="game-title">🎯 เมนูหลัก</div>
+        <button class="menu-button" onclick="showLevelSelection()">
+          🚀 เริ่มเล่นเกม
+        </button>
+      </div>
+
+      <!-- Level Selection -->
+      <div class="menu-section hidden" id="levelSelection">
+        <div class="game-title">📊 เลือกระดับความยาก</div>
+        
+        <button class="level-button level-easy" onclick="startGame('easy')">
+          <div class="level-icon">🟢</div>
+          <h3>ระดับง่าย</h3>
+          <p>ตอบเฉพาะชื่อธาตุ + มีใบ้ชื่อธาตุ</p>
+        </button>
+
+        <button class="level-button level-medium" onclick="startGame('medium')">
+          <div class="level-icon">🟡</div>
+          <h3>ระดับปานกลาง</h3>
+          <p>ตอบเลขอะตอม + ชื่อธาตุ (มีใบ้ช่วงเลขอะตอม)</p>
+        </button>
+
+        <button class="level-button level-hard" onclick="startGame('hard')">
+          <div class="level-icon">🔴</div>
+          <h3>ระดับยาก</h3>
+          <p>ตอบเลขอะตอม + ชื่อธาตุ (ไม่มีใบ้)</p>
+        </button>
+
+        <button class="back-button btn" onclick="showMainMenu()">
+          ⬅️ กลับ
+        </button>
+      </div>
+
+      <!-- Game Section -->
+      <div class="hidden" id="gameSection">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+        </div>
+
+        <div class="question-card" id="questionCard">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h3 id="roundInfo">รอบที่ 1 จาก 20</h3>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <span class="difficulty-indicator" id="difficultyBadge">ง่าย</span>
+              <div style="font-size: 0.9rem; color: #6c757d;">
+                คะแนน: <span id="currentScore">0/0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="element-display" id="elementSymbol">?</div>
+
+          <div class="hint-text hidden" id="hintText">
+            💡 คำใบ้: _ _ _ _ _
+          </div>
+
+          <div class="input-group" id="nameInputGroup">
+            <label for="nameInput">🏷️ ชื่อธาตุ (ภาษาไทย หรือ ภาษาอังกฤษ):</label>
+            <input type="text" id="nameInput" placeholder="เช่น คาร์บอน หรือ Carbon" autocomplete="off">
+          </div>
+
+          <div class="input-group" id="atomicInputGroup">
+            <label for="atomicInput">🔢 เลขอะตอม:</label>
+            <input type="number" id="atomicInput" placeholder="เช่น 6" min="1" max="118" autocomplete="off">
+          </div>
+
+          <button class="btn btn-primary" onclick="submitAnswer()" id="submitBtn">
+            📝 ส่งคำตอบ
+          </button>
+        </div>
+
+        <div class="result-card hidden fade-in" id="resultSection">
+          <div id="resultContent"></div>
+        </div>
+      </div>
+
+      <!-- Summary Section -->
+      <div class="summary-card hidden fade-in" id="summarySection">
+        <div id="summaryContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ข้อมูลธาตุ
+    const elements = {
+      "H":  ["Hydrogen", "ไฮโดรเจน", 1],
+      "He": ["Helium", "ฮีเลียม", 2],
+      "Li": ["Lithium", "ลิเทียม", 3],
+      "Be": ["Beryllium", "เบริลเลียม", 4],
+      "B":  ["Boron", "โบรอน", 5],
+      "C":  ["Carbon", "คาร์บอน", 6],
+      "N":  ["Nitrogen", "ไนโตรเจน", 7],
+      "O":  ["Oxygen", "ออกซิเจน", 8],
+      "F":  ["Fluorine", "ฟลูออรีน", 9],
+      "Ne": ["Neon", "นีออน", 10],
+      "Na": ["Sodium", "โซเดียม", 11],
+      "Mg": ["Magnesium", "แมกนีเซียม", 12],
+      "Al": ["Aluminium", "อะลูมิเนียม", 13],
+      "Si": ["Silicon", "ซิลิคอน", 14],
+      "P":  ["Phosphorus", "ฟอสฟอรัส", 15],
+      "S":  ["Sulfur", "ซัลเฟอร์", 16],
+      "Cl": ["Chlorine", "คลอรีน", 17],
+      "Ar": ["Argon", "อาร์กอน", 18],
+      "K":  ["Potassium", "โพแทสเซียม", 19],
+      "Ca": ["Calcium", "แคลเซียม", 20],
+      "Sc": ["Scandium", "สแกนเดียม", 21],
+      "Ti": ["Titanium", "ไทเทเนียม", 22],
+      "V":  ["Vanadium", "วาเนเดียม", 23],
+      "Cr": ["Chromium", "โครเมียม", 24],
+      "Mn": ["Manganese", "แมงกานีส", 25],
+      "Fe": ["Iron", "เหล็ก", 26],
+      "Co": ["Cobalt", "โคบอลต์", 27],
+      "Ni": ["Nickel", "นิกเกิล", 28],
+      "Cu": ["Copper", "ทองแดง", 29],
+      "Zn": ["Zinc", "สังกะสี", 30],
+      "Ga": ["Gallium", "แกลเลียม", 31],
+      "Ge": ["Germanium", "เจอร์เมเนียม", 32],
+      "As": ["Arsenic","อาร์เซนิก", 33],
+      "Se": ["Selenium", "ซีลีเนียม", 34],
+      "Br": ["Bromine", "โบรมีน", 35],
+      "Kr": ["Krypton", "คริปทอน", 36],
+      "Rb": ["Rubidium", "รูบิเดียม", 37],
+      "Sr": ["Strontium", "สทรอนเชียม", 38],
+      "Y":  ["Yttrium", "อิตเทรียม", 39],
+      "Zr": ["Zirconium", "เซอร์โคเนียม", 40]
+    };
+
+    // ตั้งค่าเกม
+    let totalRounds = 20;
+    let currentRound = 1;
+    let currentSymbol = "";
+    let currentDifficulty = "easy";
+    let correctNameScore = 0;
+    let correctAtomicScore = 0;
+    let usedElements = new Set();
+
+    // Navigation functions
+    function showMainMenu() {
+      document.getElementById('mainMenu').classList.remove('hidden');
+      document.getElementById('levelSelection').classList.add('hidden');
+      document.getElementById('gameSection').classList.add('hidden');
+      document.getElementById('summarySection').classList.add('hidden');
+    }
+
+    function showLevelSelection() {
+      document.getElementById('mainMenu').classList.add('hidden');
+      document.getElementById('levelSelection').classList.remove('hidden');
+    }
+
+    // สร้างใบ้ชื่อธาตุสำหรับระดับง่าย
+    function createNameHint(name) {
+      const length = name.length;
+      const showCount = Math.max(1, Math.floor(length * 0.4)); // แสดง 40% ของตัวอักษร
+      const positions = [];
+      
+      // สุ่มตำแหน่งที่จะแสดง
+      while (positions.length < showCount) {
+        const pos = Math.floor(Math.random() * length);
+        if (!positions.includes(pos)) {
+          positions.push(pos);
+        }
+      }
+
+      // สร้างใบ้
+      let hint = "";
+      for (let i = 0; i < length; i++) {
+        if (positions.includes(i)) {
+          hint += name[i];
+        } else {
+          hint += "_";
+        }
+        if (i < length - 1) hint += " ";
+      }
+
+      return hint;
+    }
+
+    // สร้างใบ้เลขอะตอมสำหรับระดับปานกลาง
+    function createAtomicHint(atomicNumber) {
+      let rangeStart, rangeEnd;
+      
+      if (atomicNumber <= 10) {
+        rangeStart = 1;
+        rangeEnd = 10;
+      } else if (atomicNumber <= 20) {
+        rangeStart = 11;
+        rangeEnd = 20;
+      } else if (atomicNumber <= 30) {
+        rangeStart = 21;
+        rangeEnd = 30;
+      } else {
+        rangeStart = 31;
+        rangeEnd = 40;
+      }
+      
+      return `ระหว่าง ${rangeStart}-${rangeEnd}`;
+    }
+
+    // เริ่มเกม
+    function startGame(difficulty) {
+      currentDifficulty = difficulty;
+      currentRound = 1;
+      correctNameScore = 0;
+      correctAtomicScore = 0;
+      usedElements.clear();
+
+      // อัพเดต UI ตามระดับ
+      const difficultyBadge = document.getElementById('difficultyBadge');
+      const nameInputGroup = document.getElementById('nameInputGroup');
+      const atomicInputGroup = document.getElementById('atomicInputGroup');
+      const hintText = document.getElementById('hintText');
+
+      if (difficulty === 'easy') {
+        difficultyBadge.textContent = 'ง่าย';
+        difficultyBadge.className = 'difficulty-indicator diff-easy';
+        nameInputGroup.classList.remove('hidden');
+        atomicInputGroup.classList.add('hidden'); // ซ่อนช่องเลขอะตอม
+        hintText.classList.remove('hidden');
+      } else if (difficulty === 'medium') {
+        difficultyBadge.textContent = 'ปานกลาง';
+        difficultyBadge.className = 'difficulty-indicator diff-medium';
+        nameInputGroup.classList.remove('hidden');
+        atomicInputGroup.classList.remove('hidden');
+        hintText.classList.remove('hidden');
+      } else {
+        difficultyBadge.textContent = 'ยาก';
+        difficultyBadge.className = 'difficulty-indicator diff-hard';
+        nameInputGroup.classList.remove('hidden');
+        atomicInputGroup.classList.remove('hidden');
+        hintText.classList.add('hidden');
+      }
+
+      document.getElementById('levelSelection').classList.add('hidden');
+      document.getElementById('gameSection').classList.remove('hidden');
+      
+      pickElement();
+    }
+
+    // สุ่มเลือกธาตุ
+    function pickElement() {
+      const availableElements = Object.keys(elements).filter(symbol => !usedElements.has(symbol));
+      
+      if (availableElements.length === 0) {
+        usedElements.clear();
+        availableElements.push(...Object.keys(elements));
+      }
+
+      const randomIndex = Math.floor(Math.random() * availableElements.length);
+      currentSymbol = availableElements[randomIndex];
+      usedElements.add(currentSymbol);
+
+      // อัพเดต UI
+      document.getElementById('elementSymbol').textContent = currentSymbol;
+      document.getElementById('roundInfo').textContent = `รอบที่ ${currentRound} จาก ${totalRounds}`;
+      
+      // คำนวณคะแนนตามระดับ
+      let maxPossibleScore = currentRound - 1; // สำหรับระดับง่าย จะนับแค่ชื่อธาตุ
+      if (currentDifficulty !== 'easy') {
+        maxPossibleScore = (currentRound - 1) * 2; // ระดับอื่นนับทั้งชื่อและเลขอะตอม
+      }
+      
+      if (currentDifficulty === 'easy') {
+        document.getElementById('currentScore').textContent = `${correctNameScore}/${maxPossibleScore}`;
+      } else {
+        document.getElementById('currentScore').textContent = `${correctNameScore + correctAtomicScore}/${maxPossibleScore}`;
+      }
+      
+      // Progress bar
+      const progress = (currentRound / totalRounds) * 100;
+      document.getElementById('progressFill').style.width = `${progress}%`;
+
+      // ใบ้ตามระดับความยาก
+      if (currentDifficulty === 'easy') {
+        // ใบ้ชื่อธาตุ
+        const [englishName, thaiName] = elements[currentSymbol];
+        const nameToHint = Math.random() > 0.5 ? englishName : thaiName;
+        const hint = createNameHint(nameToHint);
+        document.getElementById('hintText').innerHTML = `💡 ใบ้ชื่อธาตุ: ${hint}`;
+      } else if (currentDifficulty === 'medium') {
+        // ใบ้เลขอะตอม
+        const [, , atomicNumber] = elements[currentSymbol];
+        const hint = createAtomicHint(atomicNumber);
+        document.getElementById('hintText').innerHTML = `🔢 ใบ้เลขอะตอม: ${hint}`;
+      }
+
+      // Clear inputs
+      document.getElementById('nameInput').value = '';
+      document.getElementById('atomicInput').value = '';
+      
+      // Focus ช่องที่เหมาะสม
+      if (currentDifficulty === 'easy') {
+        document.getElementById('nameInput').focus(); // Focus ที่ช่องชื่อธาตุสำหรับระดับง่าย
+      } else {
+        document.getElementById('nameInput').focus();
+      }
+
+      document.getElementById('resultSection').classList.add('hidden');
+    }
+
+    // ตรวจคำตอบ
+    function submitAnswer() {
+      const nameInput = document.getElementById('nameInput').value.trim();
+      const atomicInput = document.getElementById('atomicInput').value.trim();
+      
+      // ตรวจสอบ input ตามระดับ
+      if (currentDifficulty === 'easy') {
+        if (!nameInput) {
+          alert('กรุณากรอกชื่อธาตุ');
+          return;
+        }
+      } else {
+        if (!nameInput || !atomicInput) {
+          alert('กรุณากรอกคำตอบให้ครบทั้งสองช่อง');
+          return;
+        }
+      }
+
+      const [englishName, thaiName, atomicNumber] = elements[currentSymbol];
+      
+      // ตรวจสอบคำตอบ
+      const nameCorrect = nameInput.toLowerCase() === englishName.toLowerCase() || 
+                         nameInput.toLowerCase() === thaiName.toLowerCase();
+      
+      let atomicCorrect = true; // default สำหรับ easy mode
+      if (currentDifficulty !== 'easy') {
+        atomicCorrect = parseInt(atomicInput) === atomicNumber;
+      }
+
+      // อัปเดตคะแนน
+      if (nameCorrect) correctNameScore++;
+      if (currentDifficulty !== 'easy' && atomicCorrect) correctAtomicScore++;
+
+      // แสดงผลลัพธ์
+      showResult(nameCorrect, atomicCorrect, englishName, thaiName, atomicNumber, nameInput, atomicInput);
+
+      // ไปรอบต่อไปหรือจบเกม
+      if (currentRound < totalRounds) {
+        currentRound++;
+        setTimeout(() => {
+          pickElement();
+        }, 3000);
+      } else {
+        setTimeout(() => {
+          showSummary();
+        }, 3000);
+      }
+    }
+
+    // แสดงผลลัพธ์แต่ละรอบ
+    function showResult(nameCorrect, atomicCorrect, englishName, thaiName, atomicNumber, userNameInput, userAtomicInput) {
+      const resultContent = document.getElementById('resultContent');
+      
+      let html = `
+        <div class="answer-reveal">
+          <h4>💡 เฉลย: ${currentSymbol}</h4>
+          <p><strong>ชื่อ:</strong> ${thaiName} (${englishName})</p>
+          <p><strong>เลขอะตอม:</strong> ${atomicNumber}</p>
+        </div>
+      `;
+
+      // แสดงผลการตรวจชื่อ
+      html += `
+        <div class="result-item ${nameCorrect ? 'correct' : 'wrong'}">
+          <span>${nameCorrect ? '✅' : '❌'}</span>
+          <div style="margin-left: 10px;">
+            <strong>ชื่อธาตุ:</strong> ${nameCorrect ? 'ถูกต้อง!' : `ไม่ถูก (คุณตอบ: ${userNameInput})`}
+          </div>
+        </div>
+      `;
+
+      // แสดงผลการตรวจเลขอะตอม (เฉพาะระดับปานกลางและยาก)
+      if (currentDifficulty !== 'easy') {
+        html += `
+          <div class="result-item ${atomicCorrect ? 'correct' : 'wrong'}">
+            <span>${atomicCorrect ? '✅' : '❌'}</span>
+            <div style="margin-left: 10px;">
+              <strong>เลขอะตอม:</strong> ${atomicCorrect ? 'ถูกต้อง!' : `ไม่ถูก (คุณตอบ: ${userAtomicInput})`}
+            </div>
+          </div>
+        `;
+      }
+
+      resultContent.innerHTML = html;
+      document.getElementById('resultSection').classList.remove('hidden');
+    }
+
+    // แสดงสรุปผล
+    function showSummary() {
+      let totalScore, maxScore;
+      
+      if (currentDifficulty === 'easy') {
+        totalScore = correctNameScore;
+        maxScore = totalRounds;
+      } else {
+        totalScore = correctNameScore + correctAtomicScore;
+        maxScore = totalRounds * 2;
+      }
+      
+      const percentage = Math.round((totalScore / maxScore) * 100);
+      
+      let grade = '';
+      let gradeColor = '';
+      if (percentage >= 90) { grade = 'A'; gradeColor = '#28a745'; }
+      else if (percentage >= 80) { grade = 'B'; gradeColor = '#007BFF'; }
+      else if (percentage >= 70) { grade = 'C'; gradeColor = '#ffc107'; }
+      else if (percentage >= 60) { grade = 'D'; gradeColor = '#fd7e14'; }
+      else { grade = 'F'; gradeColor = '#dc3545'; }
+
+      const summaryContent = document.getElementById('summaryContent');
+      
+      let difficultyText = '';
+      if (currentDifficulty === 'easy') difficultyText = 'ง่าย';
+      else if (currentDifficulty === 'medium') difficultyText = 'ปานกลาง';
+      else difficultyText = 'ยาก';
+
+      let statsHTML = '';
+      if (currentDifficulty === 'easy') {
+        statsHTML = `
+          <div class="stat-card">
+            <div class="stat-number">${correctNameScore}</div>
+            <div class="stat-label">ชื่อธาตุถูก<br>จาก ${totalRounds} ข้อ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${totalScore}</div>
+            <div class="stat-label">คะแนนรวม<br>จาก ${maxScore} คะแนน</div>
+          </div>
+        `;
+      } else {
+        statsHTML = `
+          <div class="stat-card">
+            <div class="stat-number">${correctNameScore}</div>
+            <div class="stat-label">ชื่อธาตุถูก<br>จาก ${totalRounds} ข้อ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${correctAtomicScore}</div>
+            <div class="stat-label">เลขอะตอมถูก<br>จาก ${totalRounds} ข้อ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">${totalScore}</div>
+            <div class="stat-label">คะแนนรวม<br>จาก ${maxScore} คะแนน</div>
+          </div>
+        `;
+      }
+
+      summaryContent.innerHTML = `
+        <h3>🏆 สรุปผลคะแนน</h3>
+        <p style="text-align: center; margin: 1rem 0;">
+          <span class="difficulty-indicator diff-${currentDifficulty}">ระดับ${difficultyText}</span>
+        </p>
+        
+        <div style="text-align: center; margin: 2rem 0;">
+          <div style="font-size: 4rem; color: ${gradeColor}; font-weight: bold;">${grade}</div>
+          <div style="font-size: 1.5rem; color: #6c757d;">${percentage}%</div>
+        </div>
+        
+        <div class="stats-grid">
+          ${statsHTML}
+        </div>
+        
+        <button class="btn btn-restart" onclick="startGame(currentDifficulty)">
+          🔄 เล่นระดับเดิมอีกครั้ง
+        </button>
+        <button class="btn btn-menu" onclick="showMainMenu()">
+          🏠 กลับเมนูหลัก
+        </button>
+      `;
+
+      document.getElementById('gameSection').classList.add('hidden');
+      document.getElementById('summarySection').classList.remove('hidden');
+    }
+
+    // Event listeners
+    document.getElementById('nameInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        if (currentDifficulty === 'easy') {
+          submitAnswer(); // ส่งคำตอบเลยสำหรับระดับง่าย
+        } else {
+          document.getElementById('atomicInput').focus();
+        }
+      }
+    });
+
+    document.getElementById('atomicInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        submitAnswer();
+      }
+    });
+
+    // เริ่มต้นที่หน้าเมนูหลัก
+    showMainMenu();
+  </script>
+</body>
+</html>
